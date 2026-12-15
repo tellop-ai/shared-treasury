@@ -1,0 +1,90 @@
+/*
+ * The chosen look, written by Tellop when the look-and-feel step was approved.
+ *
+ * This store app ships its own: a town hall's notice board. Warm paper, deep
+ * indigo ink and one deep indigo with paper words on it, copper and verdigris
+ * as marks, 12px corners and a soft shadow like a sheet lying on paper.
+ *
+ * Whole-file: Tellop rewrites this file rather than editing parts of it, so
+ * anything added here is replaced the next time the look changes. Everything
+ * else reads these names - see app/globals.css.
+ *
+ * The app is light. The .dark set below is the same theme's dark half, kept
+ * for later: nothing here or in the app turns it on, and nothing should be
+ * added that does.
+ */
+
+:root {
+  color-scheme: light;
+  --background: #f6efe2;
+  --foreground: #1c1a3f;
+  --card: #fffdf7;
+  --card-foreground: #1c1a3f;
+  --popover: #fffdf7;
+  --popover-foreground: #1c1a3f;
+  --primary: #2a2877;
+  --primary-foreground: #fdf8ee;
+  --secondary: #e7dcc7;
+  --secondary-foreground: #1c1a3f;
+  --muted: #ece3d2;
+  --muted-foreground: #5b5670;
+  --accent: #f3dcc6;
+  --accent-foreground: #1c1a3f;
+  --destructive: #ad2a1c;
+  --destructive-foreground: #ffffff;
+  --border: #d3c5aa;
+  --input: #8985a6;
+  --ring: #b05c26;
+  --chart-1: #b05c26;
+  --chart-2: #4744b0;
+  --chart-3: #7a6f5d;
+  --chart-4: #2b7a6e;
+  --chart-5: #8a5a94;
+  --sidebar: #efe6d5;
+  --sidebar-foreground: #1c1a3f;
+  --sidebar-primary: #2a2877;
+  --sidebar-primary-foreground: #fdf8ee;
+  --sidebar-accent: #f3dcc6;
+  --sidebar-accent-foreground: #1c1a3f;
+  --sidebar-border: #d3c5aa;
+  --sidebar-ring: #b05c26;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(28, 26, 63, 0.08), 0 14px 30px -18px rgba(28, 26, 63, 0.38);
+}
+
+.dark {
+  --background: #121129;
+  --foreground: #f3ecdd;
+  --card: #1a1936;
+  --card-foreground: #f3ecdd;
+  --popover: #211f45;
+  --popover-foreground: #f3ecdd;
+  --primary: #5d5ae0;
+  --primary-foreground: #ffffff;
+  --secondary: #2a2858;
+  --secondary-foreground: #f3ecdd;
+  --muted: #211f45;
+  --muted-foreground: #b4aec8;
+  --accent: #34305e;
+  --accent-foreground: #f3ecdd;
+  --destructive: #ff9483;
+  --destructive-foreground: #2b0906;
+  --border: #34325f;
+  --input: #6360a0;
+  --ring: #e39a63;
+  --chart-1: #e39a63;
+  --chart-2: #8f8cf7;
+  --chart-3: #a69c8a;
+  --chart-4: #52b5a3;
+  --chart-5: #c59bd8;
+  --sidebar: #171630;
+  --sidebar-foreground: #f3ecdd;
+  --sidebar-primary: #5d5ae0;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #34305e;
+  --sidebar-accent-foreground: #f3ecdd;
+  --sidebar-border: #34325f;
+  --sidebar-ring: #e39a63;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 16px 34px -18px rgba(0, 0, 0, 0.85);
+}

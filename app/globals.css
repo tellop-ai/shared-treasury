@@ -1,0 +1,1822 @@
+/*
+ * How this app looks.
+ *
+ * The values live next door in `tokens.css` and `fonts.css`, which **Tellop owns and
+ * replaces whole** when the look-and-feel step is approved. Everything here reads them
+ * by name, so a new look is two files changing rather than a search through rules - and
+ * nothing here ever writes a colour, a radius, a shadow or a font family of its own.
+ *
+ * Every name ending in `-foreground` is what is legible *on* the name beside it. Use the
+ * pair; one half of it over some other colour is a pair of colours nobody checked.
+ *
+ * The imports have to be the first statements in the file: CSS puts `@import` before
+ * every rule, and a browser ignores one that comes later. `tokens.css` and `fonts.css`
+ * come first on purpose: they define the names everything below reads.
+ *
+ * ## The component kit reads the same names
+ *
+ * The pieces under `components/` are written in Tailwind's utility names - `bg-primary`,
+ * `text-muted-foreground`, `rounded-lg`. The `@theme` block below is the one place those
+ * names are joined to this app's own: `--color-primary: var(--primary)` and nothing else,
+ * so a piece of the kit is coloured by `tokens.css` exactly like a rule written by hand.
+ * There is no colour, no radius, no shadow and no font family anywhere in this file.
+ *
+ * `kit.css` beside this one is the kit's own sheet, copied in whole from the people who
+ * wrote the pieces - the open/closed states, the fade edges, the shimmer. It travels with
+ * the app so nothing has to be fetched for it, and it names none of this app's colours;
+ * every file it came from is written down in `components/PROVENANCE.json`.
+ *
+ * Two of the thirty-four names are deliberately NOT in that block under their own spelling -
+ * `--shadow` and `--radius` - and the reason is mechanical rather than stylistic. Measured:
+ * adding `--shadow: var(--shadow)` there puts `:root,:host{--shadow:var(--shadow)}` into the
+ * built stylesheet, after `tokens.css`'s real value and therefore winning over it, and a
+ * declaration that refers to itself is one CSS throws away. The shadow would silently stop
+ * existing everywhere. So both are read straight where a rule wants them -
+ * `box-shadow: var(--shadow)`, `border-radius: var(--radius)` - the way `--reading` and
+ * `--font-body` already are.
+ *
+ * That is about the two names themselves, and it is NOT the same as saying the kit's own
+ * `shadow-*` and `rounded-*` classes cannot reach this look. They can, and they do, because
+ * the names in the block are DIFFERENT names: `--shadow-sm` is not `--shadow`, so there is
+ * no self-reference and nothing is thrown away. The four small steps are pointed at this
+ * look's shadow, which is what makes a kit card carry the shadow the look chose without one
+ * line of the piece being edited. Measured in the built stylesheet: `.shadow-md` and every
+ * `shadow-sm` rule come out as `--tw-shadow: var(--shadow)`, where before the same build
+ * gave them a fixed grey of their own. `2xs` and `xs` are pointed the same way although no
+ * piece here uses one yet, so the day one does it inherits the look rather than a stranger's
+ * grey. `shadow-lg`, `shadow-xl` and up are deliberately left as they came:
+ * those are what a dialog or a menu floats on, and how far a thing floats above the page is
+ * about depth rather than about a look's own resting shadow. `shadow-(--shadow)` still works
+ * and still means the same thing; it is now the long way round for the small steps.
+ *
+ * The kit's corner sizes are derived from `--radius` under the `--radius-*` names, which
+ * collide with nothing - `xs` through `4xl`, multiples of the one chosen radius, so every
+ * `rounded-*` class in the kit is this look's corner too. A rule here that wants a smaller
+ * or a rounder corner than `var(--radius)` reads one of those steps by name -
+ * `var(--radius-xs)`, `var(--radius-4xl)` - rather than writing a size of its own, which is
+ * what keeps the sentence above true.
+ */
+
+@import "./tokens.css";
+@import "./fonts.css";
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./kit.css";
+@import "./print.css";
+
+/*
+ * The dark half is used only when DESIGN.md records an explicit request.
+ * Its switch is pressed by the visitor, never selected by the operating system.
+ */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * The join. Every right-hand side is a name `tokens.css` or `fonts.css` defines, so this
+ * block invents nothing - it only says which utility name reaches which of this app's own.
+ *
+ * The corner sizes are multiples of the one chosen radius rather than a subtraction, so a
+ * look that asked for square corners stays square at every size instead of going negative.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-xs: calc(var(--radius) * 0.4);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --shadow-2xs: var(--shadow);
+  --shadow-xs: var(--shadow);
+  --shadow-sm: var(--shadow);
+  --shadow-md: var(--shadow);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+}
+
+/*
+ * The starting styles, and why they are inside a layer.
+ *
+ * Everything below is what this app looks like before anybody writes a line of their own:
+ * the page, the headings, the form, the five bands. It sits in `@layer base` so that a
+ * utility class always wins over it - which is the whole reason the component kit works.
+ *
+ * A rule written OUTSIDE a layer beats every layer, so an unlayered `button { ... }` here
+ * would quietly override the kit's own Button on every screen and nothing would report it:
+ * the colours would still be this app's, and the shape, the size and the hover would not be
+ * the kit's. That is the trap this block exists to close.
+ *
+ * So: starting styles go in here. Anything a screen wants differently is a utility class or
+ * a rule of its own, and it wins.
+ *
+ * The first rule is the one default the kit is written against. A border utility with no
+ * colour of its own draws in the current text colour, which is never what a card's divider
+ * means; this is what makes it draw in `--border` instead.
+ */
+@layer base {
+  * {
+    box-sizing: border-box;
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+    font-size: var(--reading);
+    line-height: 1.55;
+  }
+
+  /*
+   * The starting page's own shape, and why it is a class rather than `body` and
+   * `main`.
+   *
+   * The narrow centred column below is what the notes demo this template ships
+   * wants. It is NOT what a screen wants, and `body` and `main` are every screen:
+   * a layer rule is beaten only by a utility somebody wrote, and `flex-1` writes
+   * `flex`, not `max-width`, while nothing writes a margin or a padding for you.
+   *
+   * Measured 2026-09-02 on a real project set up from this template, with a real
+   * look emitted into it, at 1280x800. The look step draws a person one full-width
+   * page of their own app - top bar flush to the edge, content filling what is
+   * left. Drawing that same page's markup here, `main` came out 372.8 x 505.6
+   * with `max-width: 640px` and `margin: 0 433.6px` instead of 1280 x 747; and an
+   * ordinary sidebar layout - an `<aside>` beside `<main class="flex flex-1 ...">`
+   * - put `main` at 640px with two 188px gutters of empty page around it, the
+   * whole app floating 48px below the top of the window on `body`'s padding.
+   *
+   * So the shape moved onto the page that wants it. `max-width` is the column
+   * plus its own gutters because everything here is `border-box`, which is what
+   * makes the demo land pixel for pixel where it did before.
+   *
+   * This is the same trap the `button`, `input` and `label` rules below were
+   * narrowed for. It reaches `body`, `main`, `form`, `h1` and `h2` too, and those
+   * five are what a screen is made of, so their shape lives on `.starting-page`
+   * and their colour, face and size stay here where every screen wants them.
+   */
+  .starting-page {
+    margin: 0 auto;
+    max-width: calc(40rem + 2.5rem);
+    padding: 3rem 1.25rem;
+  }
+
+  /*
+   * A heading's FACE is a starting style; its SPACING is the page's business.
+   *
+   * The face, the weight and the size stay here, so a bare `<h1>` on any screen
+   * is set in the look's display family rather than in the browser's own bold.
+   * The margins moved to the starting page for the reason `.starting-page` and
+   * the form rule above give: measured 2026-09-02, the look board draws its page
+   * head as `flex flex-col gap-1` around an `h1` and a line under it, and the
+   * same markup in the app came out 5.6px taller because a bare `h1` rule was
+   * still adding a bottom margin inside a flex column that had already said what
+   * the gap was. `h2`'s was 36px above every one of them.
+   */
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    /* The weight that face was actually shipped at - never the browser's own bold,
+       which it would have to fake for a display face that ships one weight. */
+    font-weight: var(--display-weight);
+    font-size: 1.75rem;
+    letter-spacing: -0.01em;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    font-size: 1.1rem;
+  }
+
+  .starting-page h1 {
+    margin-bottom: 0.35rem;
+  }
+
+  .starting-page h2 {
+    margin: 2.25rem 0 0.75rem;
+  }
+
+  .tagline {
+    margin: 0;
+    color: var(--muted-foreground);
+  }
+
+  .notes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .notes li {
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    color: var(--card-foreground);
+  }
+
+  .notes li + li {
+    margin-top: 0.5rem;
+  }
+
+  .empty {
+    color: var(--muted-foreground);
+  }
+
+  /*
+   * The starting page's form, for the same reason `.starting-page` exists above.
+   * A bottom-aligned wrapping row is what the notes demo wants; it is not what
+   * every form a screen writes wants, and `<form>` is every form. Measured: a
+   * form written `flex flex-col gap-4` still came out `flex-wrap: wrap` and
+   * `align-items: flex-end`, because those two are not what `flex-col` sets.
+   */
+  .starting-page form {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: flex-end;
+  }
+
+  /*
+   * `:not([data-slot])` on these three for the reason the `button` rule below
+   * spells out: a kit piece writes utilities only for what it means to set, so a
+   * base rule reaches straight through for everything else. Measured 2026-09-02
+   * on a page holding one of every kit piece, before the scoping: the kit's own
+   * Input carried this rule's `margin-top` (4px) and its focus rule's outline
+   * width and offset (2px each, drawn by nobody only because the piece says
+   * `outline-none`); the kit's Label was `flex: 1 1 256px` and painted in
+   * `--muted-foreground` where it means to inherit the page's ink.
+   */
+  /* Only the notes demo needs a growing label in its wrapping form row.
+   * A plain label in a screen's column form must keep its content height. */
+  .starting-page > form > label:not([data-slot]) {
+    display: block;
+    flex: 1 1 16rem;
+    font-size: 0.85rem;
+    color: var(--muted-foreground);
+  }
+
+  input:not([data-slot]) {
+    margin-top: 0.25rem;
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--input);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--foreground);
+    font: inherit;
+  }
+
+  input:not([data-slot]):focus-visible,
+  button:not([data-slot]):not([class*="rounded-"]):not([class*="bg-"]):not([class*="text-"]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .secondary {
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+
+  .panel {
+    background: var(--popover);
+    color: var(--popover-foreground);
+  }
+
+  .side {
+    background: var(--sidebar);
+    color: var(--sidebar-foreground);
+    border-right: 1px solid var(--sidebar-border);
+  }
+
+  .side .current {
+    background: var(--sidebar-primary);
+    color: var(--sidebar-primary-foreground);
+  }
+
+  .side a:hover {
+    background: var(--sidebar-accent);
+    color: var(--sidebar-accent-foreground);
+  }
+
+  .side a:focus-visible {
+    outline: 2px solid var(--sidebar-ring);
+  }
+
+  .quiet {
+    background: var(--muted);
+  }
+
+  /*
+   * The five bands are MARKS, never words.
+   *
+   * They are held to the floor a shape has to clear against a surface, which is
+   * lower than the floor words have to clear - so painting a caption in one is
+   * asking a colour to do a job it was never checked for. Measured: a band that
+   * cleared its surface as a mark came back at 2.57 against a panel, well under
+   * what words need. Fill with them; label beside them in `--foreground`.
+   */
+  .figure .one { background: var(--chart-1); }
+  .figure .two { background: var(--chart-2); }
+  .figure .three { background: var(--chart-3); }
+  .figure .four { background: var(--chart-4); }
+  .figure .five { background: var(--chart-5); }
+
+  .figure li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    color: var(--foreground);
+  }
+
+  .figure span {
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: var(--radius-xs);
+  }
+
+  /*
+   * A plain `<button>` that nobody styled. The kit's own Button is the one to reach for -
+   * this is what the browser's grey rectangle becomes until then.
+   *
+   * `:not([data-slot])` is what holds it to that, and it was measured rather than
+   * guessed. The sentence that used to stand here - "a utility class or the kit's
+   * Button beats it from outside this layer" - is true only of a utility somebody
+   * WROTE, and the kit's quieter buttons deliberately write none: `variant="ghost"`
+   * names no background and no colour at all, because it means "take the surface you
+   * are on". So this rule reached straight through and painted every ghost button as a
+   * filled primary one, and an `outline` button - which names a background but no
+   * colour - came out with white words on a white face. The same went for every
+   * `Toggle`. Measured 2026-09-02 on the first page to use them: computed background
+   * `var(--primary)`, computed colour `var(--primary-foreground)`, on buttons whose
+   * class list carried the ghost variant correctly.
+   *
+   * Every piece of the kit marks itself with `data-slot`, so naming that is most of
+   * the fix, and a hand-written button keeps exactly the look it had.
+   *
+   * `data-slot` is not all of it, though, because two buttons in the kit are drawn by
+   * somebody else's code and carry no mark of ours. Measured 2026-09-02 with the first
+   * scoping alone in place: the month arrows on every calendar and date field - drawn
+   * by react-day-picker, styled by our own `buttonVariants({ variant: "ghost" })` -
+   * came out 28x28 filled `var(--primary)` with white marks in them, and the date
+   * field's clear cross came out 32x17.6 filled the same, inside a 16px slot. So the
+   * rule also stands aside for a button that carries any styling of its own: a class
+   * naming a corner, a background or an ink. A button nobody styled has none of those
+   * and keeps every line below; the three narrowings cost it nothing.
+   */
+  button:not([data-slot]):not([class*="rounded-"]):not([class*="bg-"]):not([class*="text-"]) {
+    padding: 0.55rem 1rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:not([data-slot]):not([class*="rounded-"]):not([class*="bg-"]):not([class*="text-"])[disabled] {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  .problem {
+    flex: 1 0 100%;
+    margin: 0;
+    color: var(--destructive);
+    font-size: 0.9rem;
+  }
+
+  .problem strong {
+    padding: 0.1rem 0.4rem;
+    border-radius: var(--radius);
+    background: var(--destructive);
+    color: var(--destructive-foreground);
+  }
+
+  /*
+   * Calmer motion for people who turn it off.
+   *
+   * Every computer and phone lets a person ask for less movement on screen, and
+   * some people need it: a window that zooms in or a panel that slides across can
+   * make them feel unwell. The kit's windows, menus and pop-ups get their entrance
+   * from `tw-animate-css` (`animate-in`, `zoom-in-95`, `slide-in-from-top-2` and the
+   * rest), which moves them without asking; the side panel and the navigation
+   * menu's panels slide on a transition of their own. Only the shimmer in `kit.css`
+   * answers this question by itself.
+   *
+   * So for those people every entrance and exit keeps its fade and loses its
+   * movement: nothing slides, zooms or turns, and a window still visibly comes and
+   * goes at the moment it always did. The animation keeps running rather than being
+   * switched off, on purpose: a kit window waits for its closing animation to end
+   * before it leaves, and a fade that still ends is what keeps opening and closing
+   * exactly as reliable as before. A fade is not movement; it stays.
+   *
+   * `!important` is how a starting style reaches past a utility, and this is the
+   * only place this file uses it. Inside a layer it counts the other way round: an
+   * important rule in `base` beats even an important utility. That is the point - a
+   * person who asked for stillness asked for it on every screen.
+   *
+   * Two pieces still move: the drawer and the toast. Both are pulled by a finger
+   * and work out their own position as they go, so holding them still is a change
+   * to make in the screen that uses them, not a line here. Spinners and skeletons
+   * are each screen's own choice too: `motion-reduce:animate-none` stops one, as
+   * `loading.jsx` does, and words beside it keep saying what is happening. Never
+   * hide a thing here to stop it moving; stop the movement.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      --tw-enter-translate-x: 0 !important;
+      --tw-enter-translate-y: 0 !important;
+      --tw-enter-scale: 1 !important;
+      --tw-enter-rotate: 0 !important;
+      --tw-exit-translate-x: 0 !important;
+      --tw-exit-translate-y: 0 !important;
+      --tw-exit-scale: 1 !important;
+      --tw-exit-rotate: 0 !important;
+    }
+
+    /*
+     * The side panel and the navigation menu's panels rest where they open and
+     * only start a little to one side. Holding them at rest while they come and go
+     * leaves the fade they already carry.
+     */
+    [data-slot="sheet-content"]:is([data-starting-style], [data-ending-style]),
+    [data-slot="navigation-menu-content"]:is([data-starting-style], [data-ending-style]) {
+      translate: none !important;
+    }
+
+    /*
+     * The navigation menu's pop-up and the autocomplete list zoom on a transition
+     * of their own while they come and go. No kit piece rests at a size other than
+     * its own, so holding every coming and going at its size moves nothing at rest.
+     */
+    :is([data-starting-style], [data-ending-style]) {
+      scale: none !important;
+    }
+  }
+}
+
+/*
+ * The shared treasury's page (`app/page.tsx`, `app/treasury-area.tsx`,
+ * `app/treasury-board.tsx`, `app/treasury-parts.tsx`, `app/treasury-forms.tsx`,
+ * `app/treasury-rules.tsx`).
+ *
+ * A town hall's notice board. The page is warm paper. The treasury's balance
+ * stands at the top in a deep indigo band, like the clock on the hall's front.
+ * Under it, each proposed payment is a notice on the board with one tally bar,
+ * and a copper line stands across the bar where "more than half" begins.
+ *
+ * Outside every layer on purpose, so these rules beat the kit's utilities for
+ * what they set. Each one sets only surfaces, shapes, type and spacing, never
+ * a disabled or invalid look, so the kit keeps those. Focus is the kit's too,
+ * with two additions: a link's outline, and a paper outline around a button
+ * on the indigo band, where the kit's own ring is too dim to see.
+ *
+ * Every colour below reads a name of the look. Four marks have a name of the
+ * page's own, each pointing at one of the look's chart marks: copper (the
+ * line a tally must reach, the rules beside headings), indigo (the approvals),
+ * umber (a proposal that ended unused) and verdigris (a payment that left, a
+ * step that went through). They fill shapes only. Every word is one of the
+ * look's own pairs: ink on paper, paper on the indigo band.
+ *
+ * Type has three steps and no more. Weight: 800 for the name, the balance, a
+ * part's heading and a notice's reason; 700 for a smaller heading and a strong
+ * word; 400 for words. Size: 14px for small words, 16px for words, 17px for a
+ * smaller heading; a whole address alone is set at 13px, so it fits its box.
+ */
+.hall-page {
+  --hall-copper: var(--chart-1);
+  --hall-indigo: var(--chart-2);
+  --hall-umber: var(--chart-3);
+  --hall-verdigris: var(--chart-4);
+  /* On the indigo band the copper is mixed with the band's own words, or it would be too dark to see. */
+  --hall-band-copper: color-mix(in oklab, var(--chart-1) 50%, var(--primary-foreground));
+  --hall-band-rule: color-mix(in oklab, var(--primary-foreground) 26%, var(--primary));
+  /*
+   * A slip on the band: the band's own colour with a little of the page in it.
+   * That is a little lighter in the light half and a little deeper in the dark
+   * half, so the band's words stay legible on it in both.
+   */
+  --hall-band-wash: color-mix(in oklab, var(--background) 9%, var(--primary));
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  min-height: 100dvh;
+  padding: 1.5rem 1.25rem 4rem;
+  border-top: 0.375rem solid var(--primary);
+}
+
+/* One width for every part of the page, so their edges line up. */
+.hall-page > * {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+}
+
+.hall-page a:focus-visible {
+  border-radius: var(--radius-xs);
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.hall-page [data-slot="button"],
+.hall-page [data-slot="badge"] {
+  font-weight: 700;
+}
+
+/* The front: the name, one sentence, and the slip that says this is test money. */
+.hall-front {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: 1.25rem 3rem;
+}
+
+.hall-front-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.hall-front-name {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.hall-seal {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid var(--hall-copper);
+  border-radius: 9999px;
+}
+
+.hall-title {
+  font-size: clamp(2rem, 1.3rem + 3.4vw, 3.75rem);
+  text-wrap: balance;
+}
+
+/* The tagline is set light under the heavy name, so the name is the page's one headline. */
+.hall-tagline {
+  margin: 0;
+  max-width: 44rem;
+  font-size: clamp(1.1875rem, 1.05rem + 0.6vw, 1.375rem);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.hall-lead {
+  margin: 0;
+  max-width: 38rem;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+/* The badge and its sentence run on as one line of words, so the slip stays short on a phone. */
+.hall-slip {
+  margin: 0;
+  max-width: 34rem;
+  padding: 0.125rem 0 0.125rem 0.875rem;
+  border-left: 0.25rem solid var(--hall-copper);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+
+.hall-slip [data-slot="badge"] {
+  margin-right: 0.5rem;
+  vertical-align: baseline;
+}
+
+/* Headings of the page's parts: a short copper rule, then the words. */
+.hall-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.5rem;
+}
+
+.hall-heading::before {
+  content: "";
+  flex: none;
+  width: 1.5rem;
+  height: 0.1875rem;
+  border-radius: 9999px;
+  background: var(--hall-copper);
+}
+
+.hall-subheading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.hall-quiet {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.hall-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 0.09375rem;
+  text-underline-offset: 0.25rem;
+}
+
+/* The arrow stands before the words, so it never drops to a line of its own. */
+.hall-link svg {
+  flex: none;
+  align-self: center;
+}
+
+/*
+ * The working part. Its four areas are written in the order a phone shows
+ * them: the band, the wallet, the board, then the wallet's own steps with
+ * "How it works". From 64rem the band lies across the top, the board takes
+ * the left, and the wallet stands on the right over the steps.
+ */
+.hall-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.hall-clock-area,
+.hall-wallet-area,
+.hall-board-area,
+.hall-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.hall-board-area:empty {
+  display: none;
+}
+
+/*
+ * Before publishing, a phone shows the example board straight under the band
+ * and the wallet after it: the wallet has nothing to press yet, and the board
+ * is what the app is about. From 64rem each area has a place of its own, and
+ * this order changes nothing there.
+ */
+.hall-layout[data-board="example"] .hall-wallet-area {
+  order: 1;
+}
+
+.hall-layout[data-board="example"] .hall-side {
+  order: 2;
+}
+
+.hall-layout [data-slot="card"] {
+  box-shadow: var(--shadow);
+}
+
+.hall-layout [data-slot="card-title"] {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/*
+ * The clock: the treasury's band. Its words are the band's own pair, paper on
+ * indigo, and none is dimmed.
+ */
+.hall-clock {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.125rem 1.25rem 1.25rem;
+  border-radius: var(--radius-xl);
+  background: var(--primary);
+  box-shadow: var(--shadow);
+  color: var(--primary-foreground);
+}
+
+/*
+ * A kit button on the band is a piece of paper lying on it: paper with the ink
+ * that goes with paper, in both halves. Left alone it would inherit the band's
+ * pale words, and in the dark half it would be a clear box with no shape.
+ */
+.hall-clock [data-slot="button"] {
+  border-color: var(--background);
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.hall-clock [data-slot="button"]:hover {
+  border-color: var(--muted);
+  background-color: var(--muted);
+}
+
+.hall-clock [data-slot="button"]:focus-visible {
+  outline: 2px solid var(--primary-foreground);
+  outline-offset: 2px;
+}
+
+.hall-clock-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.hall-clock-title {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 1rem;
+}
+
+.hall-clock-title::before {
+  content: "";
+  flex: none;
+  width: 1.25rem;
+  height: 0.1875rem;
+  border-radius: 9999px;
+  background: var(--hall-band-copper);
+}
+
+.hall-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1.5rem;
+  margin: 0;
+}
+
+.hall-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.hall-figure dt {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.hall-figure dt svg {
+  flex: none;
+  color: var(--hall-band-copper);
+}
+
+.hall-figure dd {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: var(--display-weight);
+  line-height: 1.15;
+}
+
+.hall-figure-main {
+  grid-column: 1 / -1;
+  align-items: center;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--hall-band-rule);
+  text-align: center;
+}
+
+.hall-figure-main dd {
+  font-size: clamp(2.75rem, 1.5rem + 5vw, 4.5rem);
+  line-height: 1;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+/* A long balance is set smaller in two steps (`balanceLength` in `treasury-parts.tsx`), so it never breaks inside the number. */
+.hall-figure-main dd[data-length="long"] {
+  font-size: clamp(2.25rem, 1.2rem + 3.6vw, 3.5rem);
+}
+
+.hall-figure-main dd[data-length="longer"] {
+  font-size: clamp(1.75rem, 1rem + 2.6vw, 2.75rem);
+}
+
+/*
+ * The two smaller figures share two rows, a label and a number, so "5 of 50"
+ * and "7 days" stand on one line although one label is longer than the other
+ * and only the members carry a meter.
+ */
+.hall-figure-members,
+.hall-figure-days {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 2;
+  row-gap: 0.375rem;
+}
+
+.hall-figure-members dt,
+.hall-figure-days dt {
+  align-self: end;
+}
+
+.hall-figure-days {
+  justify-items: end;
+  text-align: right;
+}
+
+/* The days stand on the right, so their mark stands at the right end of its label, as the members' mark stands at the left end of its own. */
+.hall-figure-days dt {
+  flex-direction: row-reverse;
+}
+
+/* The members' meter: how many of the memberships are given. The kit's bar sets its own width. */
+.hall-members-meter {
+  max-width: 11rem;
+}
+
+.hall-members-meter [data-slot="progress-track"] {
+  height: 0.375rem;
+  background: var(--hall-band-rule);
+}
+
+.hall-members-meter [data-slot="progress-indicator"] {
+  background: var(--hall-band-copper);
+}
+
+.hall-clock-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.875rem 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hall-band-rule);
+}
+
+.hall-clock-notes {
+  display: flex;
+  flex: 1 1 18rem;
+  flex-direction: column;
+  gap: 0.625rem;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.hall-clock-notes p {
+  margin: 0;
+  max-width: 40rem;
+}
+
+.hall-clock-stale {
+  padding-left: 0.75rem;
+  border-left: 0.1875rem solid var(--hall-band-copper);
+}
+
+/*
+ * What comes next for a treasury that was just published: give the first
+ * membership, pay the first test XLM in. Each is a slip with its own mark,
+ * side by side where there is room.
+ */
+.hall-next {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.hall-clock-notes .hall-next-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  max-width: none;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--hall-band-rule);
+  border-radius: var(--radius-md);
+  background: var(--hall-band-wash);
+}
+
+.hall-next-step svg {
+  flex: none;
+  margin-top: 0.125rem;
+  color: var(--hall-band-copper);
+}
+
+/* The slip in the band's foot before publishing: a pale copper sheet with its own pair of words. */
+.hall-posted {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-size: 0.875rem;
+}
+
+.hall-posted-words {
+  flex: 1 1 20rem;
+  margin: 0;
+  max-width: 40rem;
+  min-width: 0;
+  text-wrap: pretty;
+}
+
+.hall-posted-title {
+  margin-right: 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/*
+ * A state of the whole treasury in words. While it is read it is the band
+ * itself, at the height of the band with its figures, so the page does not
+ * jump when the figures arrive. Gone, put away or out of reach, it is a sheet
+ * with a copper edge.
+ */
+.hall-state {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-left: 0.375rem solid var(--hall-copper);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  color: var(--card-foreground);
+}
+
+.hall-state-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.hall-state-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.hall-state-words p {
+  margin: 0;
+  max-width: 38rem;
+  text-wrap: pretty;
+}
+
+.hall-state-title {
+  font-size: 1.375rem;
+}
+
+.hall-state[data-state="reading"] {
+  align-items: center;
+  min-height: 16rem;
+  padding-inline: 1.75rem;
+  border: 0;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.hall-state[data-state="reading"] .hall-state-mark {
+  background: var(--hall-band-rule);
+  color: var(--primary-foreground);
+}
+
+/* The board: a darker paper that the notices lie on. */
+.hall-board {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--muted);
+  container-type: inline-size;
+}
+
+.hall-board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.hall-notices {
+  display: grid;
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hall-notices:empty {
+  display: none;
+}
+
+/* One notice: what is proposed, then its tally. The edge says where it stands. */
+.hall-notice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem 2rem;
+  padding: 1.125rem 1.25rem 1.25rem;
+  border: 1px solid var(--border);
+  border-left: 0.375rem solid var(--hall-indigo);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  color: var(--card-foreground);
+}
+
+.hall-notice[data-stage="ready"] {
+  border-left-color: var(--hall-copper);
+}
+
+.hall-notice[data-stage="paid"] {
+  border-left-color: var(--hall-verdigris);
+  box-shadow: none;
+}
+
+.hall-notice[data-stage="ended"] {
+  border-left-color: var(--hall-umber);
+  box-shadow: none;
+}
+
+/* A blank sheet, shown while the treasury is read for the first time. */
+.hall-notice-blank {
+  height: 6.5rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.hall-notice-what,
+.hall-notice-vote {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.hall-notice-vote {
+  gap: 0.875rem;
+}
+
+.hall-notice-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+}
+
+.hall-notice-number,
+.hall-notice-small {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.hall-notice-reason {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: var(--display-weight);
+  overflow-wrap: anywhere;
+}
+
+.hall-notice-line {
+  margin: 0;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.hall-notice-receiver {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+/*
+ * The receiver's whole address: a quiet box of the board's own paper, so the
+ * tally stays the loudest thing on a notice. On a notice that was paid or
+ * that ended, nothing is left to compare, and the address is a plain line.
+ */
+.hall-notice-address {
+  max-width: 100%;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  /* An address may break after any letter, and its lines come out at one length, never with one letter left alone. */
+  word-break: break-all;
+  text-wrap: balance;
+}
+
+.hall-notice[data-stage="paid"] .hall-notice-address,
+.hall-notice[data-stage="ended"] .hall-notice-address {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted-foreground);
+}
+
+.hall-notice-steps {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+}
+
+/*
+ * The tally. The first bar fills with the approvals. The second lies over it,
+ * clear but for the copper line at its end, which stands a little taller than
+ * the bar: that is where "more than half" begins. The kit's bar sets each
+ * width itself, so no size is written by hand. A payment that left turns its
+ * bar verdigris; a proposal that ended unused turns it umber.
+ */
+.hall-tally {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.hall-tally-bar {
+  position: relative;
+  padding-block: 0.3125rem;
+}
+
+/* `overflow: hidden` matters: without it the track is a box that scrolls, and the Tab key stops on it. */
+.hall-tally-votes [data-slot="progress-track"] {
+  height: 0.875rem;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  background: var(--muted);
+}
+
+.hall-tally-votes [data-slot="progress-indicator"] {
+  background: var(--hall-indigo);
+  transform-origin: left center;
+}
+
+.hall-notice[data-stage="paid"] .hall-tally-votes [data-slot="progress-indicator"] {
+  background: var(--hall-verdigris);
+}
+
+.hall-notice[data-stage="ended"] .hall-tally-votes [data-slot="progress-indicator"] {
+  background: var(--hall-umber);
+}
+
+.hall-tally-needed {
+  position: absolute;
+  inset: 0;
+}
+
+.hall-tally-needed [data-slot="progress-track"] {
+  height: 100%;
+  border-radius: 0;
+  background: transparent;
+}
+
+.hall-tally-needed [data-slot="progress-indicator"] {
+  border-right: 0.1875rem solid var(--hall-copper);
+  background: transparent;
+}
+
+.hall-tally-words {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.hall-tally-words span:first-child {
+  font-weight: 700;
+}
+
+/* "3 needed" carries a small copy of the copper line, so the line on the bar explains itself. */
+.hall-tally-words span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--muted-foreground);
+}
+
+.hall-tally-words span:last-child::before {
+  content: "";
+  flex: none;
+  width: 0.1875rem;
+  height: 0.875rem;
+  background: var(--hall-copper);
+}
+
+/* A board with no notice yet: one blank notice that says who posts the first one. */
+.hall-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 11rem;
+  padding: 1.5rem 1.25rem;
+  border: 1px dashed var(--input);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--card-foreground);
+  text-align: center;
+}
+
+.hall-empty-title {
+  margin: 0;
+  max-width: 28rem;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.hall-empty .hall-quiet {
+  max-width: 28rem;
+  text-wrap: balance;
+}
+
+/* The way back to older notices. */
+.hall-older {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+/*
+ * The line after a press, and a line that says what went wrong: a mark, then
+ * the words. A step that went through takes the verdigris mark and strong
+ * ink; a problem takes the alert mark, so it is never told by colour alone.
+ * The pieces are `OutcomeLine` and `ProblemLine` in `wallet-card.tsx`.
+ */
+.hall-outcome {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.hall-outcome svg {
+  flex: none;
+  margin-top: 0.125rem;
+}
+
+.hall-outcome[data-outcome="done"] {
+  font-weight: 700;
+}
+
+.hall-outcome[data-outcome="done"] svg {
+  color: var(--hall-verdigris);
+}
+
+/* A problem said in ink, such as older notices that could not be read: only its mark is red. */
+.hall-outcome[data-outcome="note"] svg {
+  color: var(--destructive);
+}
+
+/* What to fill in before publishing, and a long value shown whole for copying. */
+.hall-guide {
+  scroll-margin-top: 1.5rem;
+}
+
+.hall-guide [data-slot="card-description"] {
+  max-width: 40rem;
+}
+
+/* One ruled row for each contract: its name, then its values. */
+.hall-guide-contracts {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--border);
+}
+
+.hall-guide-contract {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 0.875rem 2rem;
+  min-width: 0;
+  padding-block: 1.125rem;
+  border-top: 1px solid var(--border);
+}
+
+.hall-guide-after {
+  margin: 0;
+  max-width: 40rem;
+  text-wrap: pretty;
+}
+
+.hall-values {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem 2rem;
+  margin: 0;
+}
+
+/* One value: the label a person sees on Tellop's Stellar page, then what goes into it. */
+.hall-value {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.hall-values dt {
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.hall-values dd {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  max-width: 100%;
+  text-wrap: pretty;
+}
+
+.hall-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+
+.hall-copy-value {
+  max-width: 100%;
+  padding: 0.375rem 0.625rem;
+  border: 1px dashed var(--hall-copper);
+  border-radius: var(--radius-sm);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  word-break: break-all;
+  text-wrap: balance;
+  user-select: all;
+}
+
+/* The wallet's own steps: where the wallet stands, then one form under each rule. */
+.hall-seat-place {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 0.875rem;
+  border-left: 0.25rem solid var(--hall-indigo);
+  border-radius: var(--radius-sm);
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.hall-seat-place p {
+  margin: 0;
+}
+
+.hall-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+/* "How it works": five numbers down one line. */
+.hall-how {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+
+.hall-steps {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hall-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 0 0.875rem;
+  padding-bottom: 1.125rem;
+}
+
+.hall-step:last-child {
+  padding-bottom: 0;
+}
+
+.hall-step::before {
+  content: "";
+  position: absolute;
+  top: 2rem;
+  bottom: 0;
+  left: calc(1rem - 1px);
+  width: 2px;
+  background: var(--border);
+}
+
+.hall-step:last-child::before {
+  display: none;
+}
+
+.hall-step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--hall-copper);
+  border-radius: 9999px;
+  background: var(--background);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--display-weight);
+}
+
+.hall-step-title {
+  margin: 0.25rem 0;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.hall-step-body {
+  margin: 0;
+  max-width: 38rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+/* Three things to know, at the foot of the page. */
+.hall-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-top: 2.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.hall-notes-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem 2.5rem;
+}
+
+.hall-note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.hall-note h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.hall-note p {
+  margin: 0;
+  max-width: 38rem;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+/* A notice wide enough for it puts its tally beside its words, so the tallies stand in one column down the board. */
+@container (min-width: 38rem) {
+  .hall-notice {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* A finger needs more than the kit's 32px: on a narrow screen every button and field is 40px high. */
+@media (max-width: 39.99rem) {
+  .hall-page [data-slot="button"],
+  .hall-page [data-slot="input"] {
+    min-height: 2.5rem;
+  }
+}
+
+@media (min-width: 40rem) {
+  .hall-page {
+    padding-right: 2rem;
+    padding-left: 2rem;
+  }
+
+  .hall-clock {
+    padding: 1.25rem 1.75rem 1.5rem;
+  }
+
+  .hall-board {
+    padding: 1.5rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .hall-seal {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+
+  .hall-next {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hall-next-step:only-child {
+    grid-column: 1 / -1;
+  }
+
+  /* The guide's rows: the contract's name on the left, its values on the right, two side by side under a wide one. */
+  .hall-guide-contract {
+    grid-template-columns: 12rem minmax(0, 1fr);
+  }
+
+  .hall-values {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hall-value-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 56rem) {
+  .hall-notes-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/*
+ * From 60rem the slip stands beside the name, and the band's three figures
+ * stand on one line. Narrower than that the name and the balance would each
+ * break onto two lines, so a tablet keeps the phone's arrangement.
+ */
+@media (min-width: 60rem) {
+  .hall-front {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  /* Beside the name the slip is narrow, so its badge stands on a line of its own again. */
+  .hall-slip {
+    max-width: 19rem;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+
+  .hall-slip [data-slot="badge"] {
+    display: flex;
+    width: fit-content;
+    margin: 0 0 0.375rem;
+  }
+
+  /* The balance in the middle, between the members and the days: three places on one line. */
+  .hall-figures {
+    grid-template-columns: minmax(9rem, 1fr) minmax(0, auto) minmax(9rem, 1fr);
+    align-items: center;
+    column-gap: 0;
+  }
+
+  .hall-figure-main {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    padding: 0.25rem 2.5rem;
+    border-bottom: 0;
+    border-inline: 1px solid var(--hall-band-rule);
+  }
+
+  /* Between the two smaller figures the balance has less room, so it reaches its full size a little later. */
+  .hall-figure-main dd {
+    font-size: clamp(3.25rem, 6.25vw - 0.25rem, 4.5rem);
+  }
+
+  .hall-figure-members {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    padding-right: 1.5rem;
+  }
+
+  .hall-figure-days {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    padding-left: 1.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .hall-layout {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 2rem;
+  }
+
+  .hall-clock-area {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .hall-board-area {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+  }
+
+  .hall-wallet-area {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .hall-side {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  /*
+   * With no board to show (a treasury that is gone, put away or out of
+   * reach), its state lies across the top where the band stands. Under it
+   * "How it works" takes the left and the wallet the right.
+   */
+  .hall-layout[data-board="none"] .hall-side {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+  }
+
+  /*
+   * A board with no notice yet is short. It and the wallet stand side by side
+   * at one height, and "How it works" moves under the board, so the left side
+   * says what comes next. The side's two pieces are placed one by one here:
+   * `display: contents` takes away the box around them, and nothing else.
+   */
+  .hall-layout[data-board="bare"] .hall-board-area {
+    grid-row: 2;
+    align-self: stretch;
+  }
+
+  .hall-layout[data-board="bare"] .hall-wallet-area {
+    align-self: stretch;
+  }
+
+  .hall-layout[data-board="bare"] .hall-board,
+  .hall-layout[data-board="bare"] .hall-empty,
+  .hall-layout[data-board="bare"] .hall-wallet-area > [data-slot="card"] {
+    flex: 1;
+  }
+
+  .hall-layout[data-board="bare"] .hall-side {
+    display: contents;
+  }
+
+  .hall-layout[data-board="bare"] .hall-seat {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  .hall-layout[data-board="bare"] .hall-how {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  /* On the wide left side the five steps run down two columns, without the line that joins them. */
+  .hall-layout:is([data-board="none"], [data-board="bare"]) .hall-steps {
+    display: block;
+    columns: 2;
+    column-gap: 2.5rem;
+  }
+
+  .hall-layout:is([data-board="none"], [data-board="bare"]) .hall-step {
+    break-inside: avoid;
+  }
+
+  .hall-layout:is([data-board="none"], [data-board="bare"]) .hall-step::before {
+    display: none;
+  }
+}
+
+/* What moves: each tally fills once as it first shows, and the notices settle onto the board. Off for a person who asks for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .hall-notice {
+    animation: hall-settle 0.35s ease-out both;
+  }
+
+  .hall-notice:nth-child(2) {
+    animation-delay: 0.06s;
+  }
+
+  .hall-notice:nth-child(n + 3) {
+    animation-delay: 0.12s;
+  }
+
+  .hall-tally-votes [data-slot="progress-indicator"] {
+    animation: hall-tally-fill 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
+  }
+}
+
+@keyframes hall-settle {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hall-tally-fill {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
